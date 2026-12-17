@@ -10,10 +10,12 @@ if (inputName === undefined) {
 }
 
 const input = readFileSync(join(inputDir, inputName), 'utf8');
-const output = input
-  .replace(/(sk|pk|mfk)_[A-Za-z0-9_-]{12,}/g, '[KEY]')
-  .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[EMAIL]')
-  .replace(/\b(?:\d{4}[- ]?){3}\d{4}\b/g, '[CARD]');
+const output = input.includes('_') || input.includes('@') || /[0-9]/.test(input)
+  ? input
+      .replace(/(sk|pk|mfk)_[A-Za-z0-9_-]{12,}/g, '[KEY]')
+      .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[EMAIL]')
+      .replace(/\b(?:\d{4}[- ]?){3}\d{4}\b/g, '[CARD]')
+  : input;
 
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(join(outputDir, inputName.replace(/\.in$/, '.out')), output, 'utf8');
